@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CFTCoffee Wrapped 2026</title>
+<meta name="claude:search" content="A Spotify Wrapped style recap of an office coffee machine's year: tap-through story cards with total cups, busiest hours and days, leaderboards, early birds and streaks. Each coffee drinker also gets a personal story with their own stats and a coffee personality. Bold flat colour cards with big numbers, like a year-in-review.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, playful year-in-review, every card one fact shouted big.
+   IDEA: a stack of story cards like Spotify Wrapped, poured from the espresso machine's log.
+   PICTURE: each card is a flat colour field with one giant number or a bar chart drawn as the hero.
+   COLOUR and TYPE: espresso, crema, cherry, milk, butter, pink as full-bleed fields; Archivo 900 for figures.
+   LAYOUT: a portrait story deck (scroll-snap) centred, with a picker for Group or any drinker. */
+:root{color-scheme:light dark;--bg:light-dark(#efe6d8,#140a05);--ink:light-dark(#1e0f08,#f5ede0);--esp:#1e0f08;--crema:#ffb347;--cherry:#e0303b;--milk:#f5ede0;--butter:#ffd84d;--pink:#ff9ec4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.top{max-width:480px;margin:0 auto;padding:18px 16px 10px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.top h1{margin:0;font-size:20px;font-weight:900;letter-spacing:-.01em}
+.top select{font:600 16px Archivo,sans-serif;min-height:44px;padding:0 12px;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit;max-width:100%}
+.top select option{color:#1e0f08}
+.top select:focus-visible,.nav button:focus-visible,.pick button:focus-visible{outline:3px solid var(--cherry);outline-offset:2px}
+</style>
+<header class="top">
+  <h1>CFTCoffee Wrapped</h1>
+  <label><span style="position:absolute;left:-9999px">Choose a story</span><select id="who"></select></label>
+</header>
+<style>
+.wrap{max-width:480px;margin:0 auto;padding:0 16px 24px;position:relative}
+.bars{display:flex;gap:4px;margin:0 0 10px}
+.bars i{flex:1;height:4px;border-radius:2px;background:color-mix(in srgb,var(--ink) 20%,transparent)}
+.bars i.on{background:var(--ink)}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;border-radius:22px;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.card{flex:0 0 100%;scroll-snap-align:start;height:min(74vh,700px);min-height:540px;padding:28px 24px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;position:relative;background:var(--c-bg);color:var(--c-ink)}
+.card .k{font-size:15px;font-weight:700;opacity:.8;margin:0}
+.card h2{font-size:clamp(30px,8.4vw,42px);line-height:1.05;font-weight:900;margin:8px 0 0;text-wrap:balance;letter-spacing:-.02em}
+.card .big{font-size:clamp(76px,24vw,128px);line-height:.9;font-weight:900;letter-spacing:-.04em;margin:0;white-space:nowrap}
+.card .mid{font-size:clamp(40px,12vw,60px);line-height:1;font-weight:900;letter-spacing:-.03em;margin:0;white-space:nowrap}
+.card p{margin:0;font-size:17px;max-width:34ch}
+.card .sm{font-size:13px;opacity:.75;max-width:40ch}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}
+.grid2 b{display:block;font-size:clamp(28px,8vw,40px);font-weight:900;line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.grid2 span{font-size:14px;font-weight:600;opacity:.8}
+.blob{position:absolute;border-radius:50%;pointer-events:none;z-index:0}
+.card>*:not(.blob){position:relative;z-index:1}
+.hist{display:flex;align-items:flex-end;gap:3px;height:170px}
+.hist div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.hist i{display:block;width:100%;border-radius:4px 4px 0 0;background:currentColor;opacity:.35;min-height:2px}
+.hist i.hi{opacity:1}
+.hist small{font-size:11px;font-weight:700;opacity:.75}
+.rows{display:grid;gap:7px}
+.row{display:grid;grid-template-columns:1.3em 8.6em minmax(0,1fr) 2.4em;gap:8px;align-items:center;font-weight:700;font-size:15px}
+.row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rows.norank .row{grid-template-columns:7em minmax(0,1fr) 2.4em}.rows.norank .rk{display:none}
+.row .tr{position:relative;height:24px;border-radius:6px;background:color-mix(in srgb,currentColor 14%,transparent);overflow:hidden}
+.row .tr i{position:absolute;inset:0 auto 0 0;background:currentColor;opacity:.9;border-radius:6px}
+.row em{font-style:normal;font-variant-numeric:tabular-nums;text-align:right}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:10px;text-align:center}
+.vs b{display:block;font-size:clamp(54px,16vw,84px);font-weight:900;line-height:.9;letter-spacing:-.03em}
+.vs span{font-weight:700}
+.pick{display:flex;flex-wrap:wrap;gap:8px;max-height:46%;overflow:auto}
+.pick button{font:700 15px Archivo,sans-serif;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.pick button:hover{background:currentColor}.pick button:hover span{color:var(--c-bg)}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.nav button{font:700 16px Archivo,sans-serif;min-height:44px;min-width:96px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.nav button:disabled{opacity:.3;cursor:default}
+.nav small{font-weight:700;font-variant-numeric:tabular-nums}
+.pop{animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.foot{max-width:480px;margin:0 auto;padding:0 16px 40px;font-size:13px;opacity:.75}
+</style>
+<main class="wrap">
+  <div class="bars" id="bars"></div>
+  <div class="deck" id="deck" tabindex="0" aria-label="Story cards"></div>
+  <div class="nav"><button id="prev">Back</button><small id="count"></small><button id="next">Next</button></div>
+</main>
+<p class="foot" id="foot"></p>
+<script>
+{
+const D = {
+ "group": {
+  "raw_allows": 1554,
+  "removed": 143,
+  "period_start": "2026-05-14",
+  "period_end": "2026-12-07",
+  "total_cups": 1411,
+  "euros": 352.75,
+  "drinkers": 22,
+  "active_days": 143,
+  "avg_per_workday": 10.4,
+  "busiest_day": {
+   "date": "2026-11-03",
+   "cups": 21,
+   "dow": "Tuesday"
+  },
+  "busiest_month": {
+   "month": "2026-11",
+   "cups": 305
+  },
+  "months": {
+   "2026-05": 150,
+   "2026-06": 172,
+   "2026-07": 185,
+   "2026-08": 56,
+   "2026-09": 211,
+   "2026-10": 270,
+   "2026-11": 305,
+   "2026-12": 62
+  },
+  "busiest_dow": {
+   "dow": "Tuesday",
+   "cups": 323
+  },
+  "dows": {
+   "Monday": 288,
+   "Tuesday": 323,
+   "Wednesday": 231,
+   "Thursday": 280,
+   "Friday": 278,
+   "Saturday": 5,
+   "Sunday": 6
+  },
+  "hours": {
+   "6": 4,
+   "7": 36,
+   "8": 118,
+   "9": 214,
+   "10": 204,
+   "11": 93,
+   "12": 104,
+   "13": 325,
+   "14": 146,
+   "15": 70,
+   "16": 50,
+   "17": 35,
+   "18": 11,
+   "19": 1,
+   "20": 0,
+   "21": 0
+  },
+  "peak_hour": 13,
+  "peak_hour_cups": 325,
+  "rush_slot": "13:30–13:45",
+  "rush_slot_cups": 99,
+  "first_ever": {
+   "name": "Henrique Prates",
+   "ts": "14 May 2026, 09:52"
+  },
+  "earliest": {
+   "name": "Henrique Prates",
+   "time": "06:49",
+   "date": "03 Jun"
+  },
+  "latest": {
+   "name": "Rafael Almada",
+   "time": "19:17",
+   "date": "23 Oct"
+  },
+  "group_streak": 35,
+  "group_streak_start": "2026-08-17",
+  "group_streak_end": "2026-10-02",
+  "weekend_cups": 11,
+  "weekend_people": [
+   "Daniel Matias",
+   "Felipe Jumba"
+  ],
+  "double_taps": 97,
+  "double_tap_king": "Hélder",
+  "double_tap_king_n": 20,
+  "denied": 111,
+  "denied_top_card_n": 21,
+  "denied_cards": 55,
+  "top2": [
+   "Hélder",
+   "Daniel Matias"
+  ],
+  "top2_cups": [
+   232,
+   206
+  ],
+  "top3_share": 42,
+  "avg_first_cup": "11:05",
+  "median_first_cup": "10:26",
+  "newest": "Silvana",
+  "superlatives": {
+   "early_bird": [
+    "Nuno Araújo",
+    "08:56"
+   ],
+   "late_starter": [
+    "Tomás Alvim",
+    "12:59"
+   ],
+   "night_owl": [
+    "Rafael Almada",
+    "19:17"
+   ],
+   "most_per_day": [
+    "Bernardo",
+    2.37
+   ],
+   "streaker": [
+    "Hélder",
+    18
+   ],
+   "bigday": [
+    "Hélder",
+    8,
+    "16 Jul"
+   ]
+  }
+ },
+ "people": [
+  {
+   "name": "Hélder",
+   "cups": 232,
+   "euros": 58.0,
+   "rank": 1,
+   "share": 16.4,
+   "first_cup": "14 May",
+   "active_days": 99,
+   "per_day": 2.34,
+   "typical_first": "10:45",
+   "earliest": "06:56",
+   "latest": "17:58",
+   "peak_hour": 10,
+   "peak_hour_share": 20,
+   "fav_dow": "Tuesday",
+   "fav_dow_cups": 55,
+   "streak": 18,
+   "biggest_day": {
+    "date": "16 Jul",
+    "cups": 8
+   },
+   "top_month": "September",
+   "top_month_cups": 49,
+   "hours": {
+    "6": 2,
+    "7": 1,
+    "8": 11,
+    "9": 22,
+    "10": 46,
+    "11": 18,
+    "12": 19,
+    "13": 46,
+    "14": 24,
+    "15": 17,
+    "16": 14,
+    "17": 12
+   },
+   "after_lunch": 49,
+   "before10": 16,
+   "doubles": 20,
+   "persona": [
+    "The Refiller",
+    "2.34 cups per coffee day. One is never enough."
+   ]
+  },
+  {
+   "name": "Daniel Matias",
+   "cups": 206,
+   "euros": 51.5,
+   "rank": 2,
+   "share": 14.6,
+   "first_cup": "14 May",
+   "active_days": 115,
+   "per_day": 1.79,
+   "typical_first": "10:02",
+   "earliest": "07:29",
+   "latest": "18:41",
+   "peak_hour": 13,
+   "peak_hour_share": 24,
+   "fav_dow": "Monday",
+   "fav_dow_cups": 43,
+   "streak": 17,
+   "biggest_day": {
+    "date": "02 Jun",
+    "cups": 4
+   },
+   "top_month": "October",
+   "top_month_cups": 38,
+   "hours": {
+    "7": 3,
+    "8": 16,
+    "9": 37,
+    "10": 34,
+    "11": 9,
+    "12": 19,
+    "13": 49,
+    "14": 20,
+    "15": 8,
+    "16": 4,
+    "17": 2,
+    "18": 5
+   },
+   "after_lunch": 43,
+   "before10": 27,
+   "doubles": 4,
+   "persona": [
+    "The Metronome",
+    "17 working days in a row. Clockwork."
+   ]
+  },
+  {
+   "name": "Henrique Prates",
+   "cups": 151,
+   "euros": 37.75,
+   "rank": 3,
+   "share": 10.7,
+   "first_cup": "14 May",
+   "active_days": 87,
+   "per_day": 1.74,
+   "typical_first": "10:09",
+   "earliest": "06:49",
+   "latest": "16:07",
+   "peak_hour": 9,
+   "peak_hour_share": 21,
+   "fav_dow": "Thursday",
+   "fav_dow_cups": 40,
+   "streak": 12,
+   "biggest_day": {
+    "date": "08 Oct",
+    "cups": 5
+   },
+   "top_month": "November",
+   "top_month_cups": 37,
+   "hours": {
+    "6": 1,
+    "8": 16,
+    "9": 32,
+    "10": 26,
+    "11": 18,
+    "12": 18,
+    "13": 26,
+    "14": 12,
+    "15": 1,
+    "16": 1
+   },
+   "after_lunch": 26,
+   "before10": 32,
+   "doubles": 6,
+   "persona": [
+    "The Metronome",
+    "12 working days in a row. Clockwork."
+   ]
+  },
+  {
+   "name": "Neves",
+   "cups": 128,
+   "euros": 32.0,
+   "rank": 4,
+   "share": 9.1,
+   "first_cup": "14 May",
+   "active_days": 69,
+   "per_day": 1.86,
+   "typical_first": "09:39",
+   "earliest": "06:50",
+   "latest": "18:17",
+   "peak_hour": 9,
+   "peak_hour_share": 33,
+   "fav_dow": "Tuesday",
+   "fav_dow_cups": 38,
+   "streak": 9,
+   "biggest_day": {
+    "date": "14 May",
+    "cups": 5
+   },
+   "top_month": "November",
+   "top_month_cups": 29,
+   "hours": {
+    "6": 1,
+    "7": 1,
+    "8": 7,
+    "9": 42,
+    "10": 18,
+    "11": 10,
+    "12": 5,
+    "13": 28,
+    "14": 7,
+    "15": 1,
+    "16": 2,
+    "17": 4,
+    "18": 2
+   },
+   "after_lunch": 34,
+   "before10": 40,
+   "doubles": 5,
+   "persona": [
+    "The Early Riser",
+    "Typical first cup at 09:39. You were caffeinated before most people had found their badge."
+   ]
+  },
+  {
+   "name": "Nuno Araújo",
+   "cups": 127,
+   "euros": 31.75,
+   "rank": 5,
+   "share": 9.0,
+   "first_cup": "15 May",
+   "active_days": 79,
+   "per_day": 1.61,
+   "typical_first": "08:56",
+   "earliest": "07:47",
+   "latest": "17:38",
+   "peak_hour": 8,
+   "peak_hour_share": 27,
+   "fav_dow": "Monday",
+   "fav_dow_cups": 32,
+   "streak": 8,
+   "biggest_day": {
+    "date": "28 May",
+    "cups": 3
+   },
+   "top_month": "October",
+   "top_month_cups": 27,
+   "hours": {
+    "7": 9,
+    "8": 34,
+    "9": 10,
+    "10": 5,
+    "12": 10,
+    "13": 29,
+    "14": 11,
+    "15": 8,
+    "16": 6,
+    "17": 5
+   },
+   "after_lunch": 46,
+   "before10": 42,
+   "doubles": 6,
+   "persona": [
+    "The Early Riser",
+    "Typical first cup at 08:56. You were caffeinated before most people had found their badge."
+   ]
+  },
+  {
+   "name": "Maks",
+   "cups": 116,
+   "euros": 29.0,
+   "rank": 6,
+   "share": 8.2,
+   "first_cup": "02 Jun",
+   "active_days": 76,
+   "per_day": 1.53,
+   "typical_first": "09:47",
+   "earliest": "07:50",
+   "latest": "15:36",
+   "peak_hour": 13,
+   "peak_hour_share": 30,
+   "fav_dow": "Thursday",
+   "fav_dow_cups": 28,
+   "streak": 17,
+   "biggest_day": {
+    "date": "23 Jul",
+    "cups": 3
+   },
+   "top_month": "November",
+   "top_month_cups": 41,
+   "hours": {
+    "7": 1,
+    "8": 18,
+    "9": 24,
+    "10": 6,
+    "11": 1,
+    "12": 6,
+    "13": 35,
+    "14": 23,
+    "15": 2
+   },
+   "after_lunch": 52,
+   "before10": 37,
+   "doubles": 3,
+   "persona": [
+    "The Metronome",
+    "17 working days in a row. Clockwork."
+   ]
+  },
+  {
+   "name": "Rafael Almada",
+   "cups": 98,
+   "euros": 24.5,
+   "rank": 7,
+   "share": 6.9,
+   "first_cup": "14 May",
+   "active_days": 58,
+   "per_day": 1.69,
+   "typical_first": "11:04",
+   "earliest": "07:28",
+   "latest": "19:17",
+   "peak_hour": 13,
+   "peak_hour_share": 30,
+   "fav_dow": "Tuesday",
+   "fav_dow_cups": 36,
+   "streak": 6,
+   "biggest_day": {
+    "date": "29 Sep",
+    "cups": 4
+   },
+   "top_month": "October",
+   "top_month_cups": 26,
+   "hours": {
+    "7": 10,
+    "9": 16,
+    "10": 8,
+    "11": 9,
+    "12": 2,
+    "13": 29,
+    "14": 7,
+    "15": 4,
+    "16": 3,
+    "17": 5,
+    "18": 4,
+    "19": 1
+   },
+   "after_lunch": 54,
+   "before10": 27,
+   "doubles": 9,
+   "persona": [
+    "The Social Sipper",
+    "Peak hour 13:00 — you go when the crowd goes."
+   ]
+  },
+  {
+   "name": "Bernardo",
+   "cups": 83,
+   "euros": 20.75,
+   "rank": 8,
+   "share": 5.9,
+   "first_cup": "22 May",
+   "active_days": 35,
+   "per_day": 2.37,
+   "typical_first": "10:50",
+   "earliest": "08:27",
+   "latest": "17:21",
+   "peak_hour": 13,
+   "peak_hour_share": 28,
+   "fav_dow": "Monday",
+   "fav_dow_cups": 22,
+   "streak": 11,
+   "biggest_day": {
+    "date": "16 Nov",
+    "cups": 5
+   },
+   "top_month": "November",
+   "top_month_cups": 53,
+   "hours": {
+    "8": 5,
+    "9": 7,
+    "10": 12,
+    "11": 9,
+    "12": 8,
+    "13": 23,
+    "14": 9,
+    "15": 5,
+    "16": 4,
+    "17": 1
+   },
+   "after_lunch": 51,
+   "before10": 14,
+   "doubles": 10,
+   "persona": [
+    "The Refiller",
+    "2.37 cups per coffee day. One is never enough."
+   ]
+  },
+  {
+   "name": "Mykola",
+   "cups": 66,
+   "euros": 16.5,
+   "rank": 9,
+   "share": 4.7,
+   "first_cup": "15 Sep",
+   "active_days": 37,
+   "per_day": 1.78,
+   "typical_first": "10:10",
+   "earliest": "07:02",
+   "latest": "15:18",
+   "peak_hour": 10,
+   "peak_hour_share": 21,
+   "fav_dow": "Wednesday",
+   "fav_dow_cups": 18,
+   "streak": 13,
+   "biggest_day": {
+    "date": "07 Oct",
+    "cups": 5
+   },
+   "top_month": "October",
+   "top_month_cups": 34,
+   "hours": {
+    "7": 11,
+    "8": 10,
+    "9": 8,
+    "10": 14,
+    "11": 3,
+    "12": 6,
+    "13": 2,
+    "14": 7,
+    "15": 5
+   },
+   "after_lunch": 21,
+   "before10": 44,
+   "doubles": 15,
+   "persona": [
+    "The Metronome",
+    "13 working days in a row. Clockwork."
+   ]
+  },
+  {
+   "name": "Jacopo",
+   "cups": 50,
+   "euros": 12.5,
+   "rank": 10,
+   "share": 3.5,
+   "first_cup": "14 May",
+   "active_days": 30,
+   "per_day": 1.67,
+   "typical_first": "12:04",
+   "earliest": "10:02",
+   "latest": "17:23",
+   "peak_hour": 10,
+   "peak_hour_share": 22,
+   "fav_dow": "Monday",
+   "fav_dow_cups": 15,
+   "streak": 5,
+   "biggest_day": {
+    "date": "22 Jun",
+    "cups": 4
+   },
+   "top_month": "May",
+   "top_month_cups": 16,
+   "hours": {
+    "10": 11,
+    "11": 5,
+    "12": 2,
+    "13": 10,
+    "14": 9,
+    "15": 6,
+    "16": 6,
+    "17": 1
+   },
+   "after_lunch": 64,
+   "before10": 0,
+   "doubles": 3,
+   "persona": [
+    "The Social Sipper",
+    "Peak hour 10:00 — you go when the crowd goes."
+   ]
+  },
+  {
+   "name": "Felipe Jumba",
+   "cups": 44,
+   "euros": 11.0,
+   "rank": 11,
+   "share": 3.1,
+   "first_cup": "14 May",
+   "active_days": 19,
+   "per_day": 2.32,
+   "typical_first": "11:49",
+   "earliest": "09:52",
+   "latest": "17:02",
+   "peak_hour": 13,
+   "peak_hour_share": 32,
+   "fav_dow": "Thursday",
+   "fav_dow_cups": 10,
+   "streak": 6,
+   "biggest_day": {
+    "date": "21 May",
+    "cups": 4
+   },
+   "top_month": "May",
+   "top_month_cups": 22,
+   "hours": {
+    "9": 2,
+    "10": 6,
+    "11": 5,
+    "13": 14,
+    "14": 6,
+    "15": 6,
+    "16": 4,
+    "17": 1
+   },
+   "after_lunch": 70,
+   "before10": 5,
+   "doubles": 6,
+   "persona": [
+    "The Afternoon Rescuer",
+    "70% of your cups came after 13:00. The post-lunch slump never stood a chance."
+   ]
+  },
+  {
+   "name": "Francisco Raposo",
+   "cups": 40,
+   "euros": 10.0,
+   "rank": 12,
+   "share": 2.8,
+   "first_cup": "10 Sep",
+   "active_days": 23,
+   "per_day": 1.74,
+   "typical_first": "11:38",
+   "earliest": "09:18",
+   "latest": "17:19",
+   "peak_hour": 13,
+   "peak_hour_share": 22,
+   "fav_dow": "Friday",
+   "fav_dow_cups": 15,
+   "streak": 10,
+   "biggest_day": {
+    "date": "16 Oct",
+    "cups": 5
+   },
+   "top_month": "September",
+   "top_month_cups": 22,
+   "hours": {
+    "9": 6,
+    "10": 6,
+    "11": 2,
+    "12": 3,
+    "13": 9,
+    "14": 3,
+    "15": 4,
+    "16": 4,
+    "17": 3
+   },
+   "after_lunch": 57,
+   "before10": 15,
+   "doubles": 3,
+   "persona": [
+    "The Metronome",
+    "10 working days in a row. Clockwork."
+   ]
+  },
+  {
+   "name": "Tomás Alvim",
+   "cups": 30,
+   "euros": 7.5,
+   "rank": 13,
+   "share": 2.1,
+   "first_cup": "15 Sep",
+   "active_days": 26,
+   "per_day": 1.15,
+   "typical_first": "12:59",
+   "earliest": "09:35",
+   "latest": "16:45",
+   "peak_hour": 13,
+   "peak_hour_share": 40,
+   "fav_dow": "Tuesday",
+   "fav_dow_cups": 8,
+   "streak": 5,
+   "biggest_day": {
+    "date": "23 Sep",
+    "cups": 2
+   },
+   "top_month": "October",
+   "top_month_cups": 11,
+   "hours": {
+    "9": 4,
+    "10": 7,
+    "12": 4,
+    "13": 12,
+    "14": 1,
+    "15": 1,
+    "16": 1
+   },
+   "after_lunch": 50,
+   "before10": 13,
+   "doubles": 2,
+   "persona": [
+    "The Social Sipper",
+    "Peak hour 13:00 — you go when the crowd goes."
+   ]
+  },
+  {
+   "name": "Godzilla",
+   "cups": 12,
+   "euros": 3.0,
+   "rank": 14,
+   "share": 0.9,
+   "first_cup": "16 Jul",
+   "active_days": 7,
+   "per_day": 1.71,
+   "typical_first": "10:42",
+   "earliest": "09:01",
+   "latest": "15:14",
+   "peak_hour": 10,
+   "peak_hour_share": 25,
+   "fav_dow": "Tuesday",
+   "fav_dow_cups": 4,
+   "streak": 5,
+   "biggest_day": {
+    "date": "21 Jul",
+    "cups": 3
+   },
+   "top_month": "July",
+   "top_month_cups": 12,
+   "hours": {
+    "9": 2,
+    "10": 3,
+    "11": 1,
+    "12": 1,
+    "14": 3,
+    "15": 2
+   },
+   "after_lunch": 42,
+   "before10": 17,
+   "doubles": 1,
+   "persona": [
+    "The Social Sipper",
+    "Peak hour 10:00 — you go when the crowd goes."
+   ]
+  },
+  {
+   "name": "Sofia Lisboa",
+   "cups": 8,
+   "euros": 2.0,
+   "rank": 15,
+   "share": 0.6,
+   "first_cup": "15 May",
+   "active_days": 6,
+   "per_day": 1.33,
+   "typical_first": "13:48",
+   "earliest": "13:09",
+   "latest": "16:13",
+   "peak_hour": 13,
+   "peak_hour_share": 62,
+   "fav_dow": "Tuesday",
+   "fav_dow_cups": 3,
+   "streak": 2,
+   "biggest_day": {
+    "date": "26 May",
+    "cups": 2
+   },
+   "top_month": "May",
+   "top_month_cups": 5,
+   "hours": {
+    "13": 5,
+    "14": 2,
+    "16": 1
+   },
+   "after_lunch": 100,
+   "before10": 0,
+   "doubles": 1,
+   "persona": [
+    "The Cameo",
+    "Rare sightings, legendary status. Every cup counted."
+   ]
+  },
+  {
+   "name": "Luis",
+   "cups": 7,
+   "euros": 1.75,
+   "rank": 16,
+   "share": 0.5,
+   "first_cup": "28 Oct",
+   "active_days": 4,
+   "per_day": 1.75,
+   "typical_first": "13:43",
+   "earliest": "11:21",
+   "latest": "14:01",
+   "peak_hour": 13,
+   "peak_hour_share": 71,
+   "fav_dow": "Friday",
+   "fav_dow_cups": 4,
+   "streak": 2,
+   "biggest_day": {
+    "date": "28 Oct",
+    "cups": 2
+   },
+   "top_month": "November",
+   "top_month_cups": 4,
+   "hours": {
+    "11": 1,
+    "13": 5,
+    "14": 1
+   },
+   "after_lunch": 86,
+   "before10": 0,
+   "doubles": 2,
+   "persona": [
+    "The Cameo",
+    "Rare sightings, legendary status. Every cup counted."
+   ]
+  },
+  {
+   "name": "Pedro Alex",
+   "cups": 4,
+   "euros": 1.0,
+   "rank": 17,
+   "share": 0.3,
+   "first_cup": "16 Jul",
+   "active_days": 3,
+   "per_day": 1.33,
+   "typical_first": "09:53",
+   "earliest": "08:57",
+   "latest": "15:00",
+   "peak_hour": 9,
+   "peak_hour_share": 50,
+   "fav_dow": "Friday",
+   "fav_dow_cups": 3,
+   "streak": 2,
+   "biggest_day": {
+    "date": "17 Jul",
+    "cups": 2
+   },
+   "top_month": "July",
+   "top_month_cups": 4,
+   "hours": {
+    "8": 1,
+    "9": 2,
+    "14": 1
+   },
+   "after_lunch": 25,
+   "before10": 75,
+   "doubles": 0,
+   "persona": [
+    "The Cameo",
+    "Rare sightings, legendary status. Every cup counted."
+   ]
+  },
+  {
+   "name": "Diogo P",
+   "cups": 3,
+   "euros": 0.75,
+   "rank": 18,
+   "share": 0.2,
+   "first_cup": "14 May",
+   "active_days": 2,
+   "per_day": 1.5,
+   "typical_first": "11:33",
+   "earliest": "10:07",
+   "latest": "13:00",
+   "peak_hour": 10,
+   "peak_hour_share": 33,
+   "fav_dow": "Tuesday",
+   "fav_dow_cups": 2,
+   "streak": 1,
+   "biggest_day": {
+    "date": "10 Nov",
+    "cups": 2
+   },
+   "top_month": "November",
+   "top_month_cups": 2,
+   "hours": {
+    "10": 1,
+    "12": 1,
+    "13": 1
+   },
+   "after_lunch": 33,
+   "before10": 0,
+   "doubles": 1,
+   "persona": [
+    "The Cameo",
+    "Rare sightings, legendary status. Every cup counted."
+   ]
+  },
+  {
+   "name": "Margarida",
+   "cups": 2,
+   "euros": 0.5,
+   "rank": 19,
+   "share": 0.1,
+   "first_cup": "01 Jun",
+   "active_days": 2,
+   "per_day": 1.0,
+   "typical_first": "12:31",
+   "earliest": "11:19",
+   "latest": "13:43",
+   "peak_hour": 11,
+   "peak_hour_share": 50,
+   "fav_dow": "Monday",
+   "fav_dow_cups": 1,
+   "streak": 1,
+   "biggest_day": {
+    "date": "01 Jun",
+    "cups": 1
+   },
+   "top_month": "June",
+   "top_month_cups": 1,
+   "hours": {
+    "11": 1,
+    "13": 1
+   },
+   "after_lunch": 50,
+   "before10": 0,
+   "doubles": 0,
+   "persona": [
+    "The Cameo",
+    "Rare sightings, legendary status. Every cup counted."
+   ]
+  },
+  {
+   "name": "Beatriz Ferreira",
+   "cups": 2,
+   "euros": 0.5,
+   "rank": 20,
+   "share": 0.1,
+   "first_cup": "19 May",
+   "active_days": 2,
+   "per_day": 1.0,
+   "typical_first": "15:35",
+   "earliest": "13:35",
+   "latest": "17:36",
+   "peak_hour": 13,
+   "peak_hour_share": 50,
+   "fav_dow": "Tuesday",
+   "fav_dow_cups": 1,
+   "streak": 1,
+   "biggest_day": {
+    "date": "19 May",
+    "cups": 1
+   },
+   "top_month": "May",
+   "top_month_cups": 1,
+   "hours": {
+    "13": 1,
+    "17": 1
+   },
+   "after_lunch": 100,
+   "before10": 0,
+   "doubles": 0,
+   "persona": [
+    "The Cameo",
+    "Rare sightings, legendary status. Every cup counted."
+   ]
+  },
+  {
+   "name": "Adrien",
+   "cups": 1,
+   "euros": 0.25,
+   "rank": 21,
+   "share": 0.1,
+   "first_cup": "25 May",
+   "active_days": 1,
+   "per_day": 1.0,
+   "typical_first": "10:45",
+   "earliest": "10:45",
+   "latest": "10:45",
+   "peak_hour": 10,
+   "peak_hour_share": 100,
+   "fav_dow": "Monday",
+   "fav_dow_cups": 1,
+   "streak": 1,
+   "biggest_day": {
+    "date": "25 May",
+    "cups": 1
+   },
+   "top_month": "May",
+   "top_month_cups": 1,
+   "hours": {
+    "10": 1
+   },
+   "after_lunch": 0,
+   "before10": 0,
+   "doubles": 0,
+   "persona": [
+    "The Cameo",
+    "Rare sightings, legendary status. Every cup counted."
+   ]
+  },
+  {
+   "name": "Silvana",
+   "cups": 1,
+   "euros": 0.25,
+   "rank": 22,
+   "share": 0.1,
+   "first_cup": "02 Nov",
+   "active_days": 1,
+   "per_day": 1.0,
+   "typical_first": "11:57",
+   "earliest": "11:57",
+   "latest": "11:57",
+   "peak_hour": 11,
+   "peak_hour_share": 100,
+   "fav_dow": "Monday",
+   "fav_dow_cups": 1,
+   "streak": 1,
+   "biggest_day": {
+    "date": "02 Nov",
+    "cups": 1
+   },
+   "top_month": "November",
+   "top_month_cups": 1,
+   "hours": {
+    "11": 1
+   },
+   "after_lunch": 0,
+   "before10": 0,
+   "doubles": 0,
+   "persona": [
+    "The Cameo",
+    "Rare sightings, legendary status. Every cup counted."
+   ]
+  }
+ ]
+};
+const G = D.group, P = D.people;
+const C = {esp:['#1e0f08','#ffb347'],crema:['#ffb347','#1e0f08'],cherry:['#e0303b','#f5ede0'],milk:['#f5ede0','#1e0f08'],butter:['#ffd84d','#1e0f08'],pink:['#ff9ec4','#1e0f08']};
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const n = x => Number(x).toLocaleString('en-GB');
+const eur = x => '€' + Number(x).toFixed(2);
+const MON = {'01':'January','02':'February','03':'March','04':'April','05':'May','06':'June','07':'July','08':'August','09':'September','10':'October','11':'November','12':'December'};
+const dfmt = s => { const [y,m,d] = s.split('-'); return `${+d} ${MON[m].slice(0,3)}`; };
+const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const first = s => s.split(' ')[0];
+const card = (col, inner, blob) => {
+  const [bg, ink] = C[col];
+  const b = blob ? `<span class="blob" style="width:${blob[0]}px;height:${blob[0]}px;${blob[1]};background:${blob[2]};opacity:.9"></span>` : '';
+  return `<section class="card" style="--c-bg:${bg};--c-ink:${ink}">${b}${inner}</section>`;
+};
+const hist = (h, from, to, label) => {
+  const max = Math.max(...Object.values(h), 1), peak = Object.keys(h).reduce((a,k)=>h[k]>(h[a]||0)?k:a, Object.keys(h)[0]);
+  let out = '';
+  for (let i = from; i <= to; i++) {
+    const v = h[i] || 0;
+    out += `<div title="${i}:00 · ${v} cups"><i class="${String(i)===String(peak)?'hi':''}" style="height:${v/max*100}%"></i><small>${(i-from)%label===0?i:''}</small></div>`;
+  }
+  return `<div class="hist" aria-label="Cups by hour of day">${out}</div>`;
+};
+const rows = (items, max, rank=true) => `<div class="rows${rank?'':' norank'}">${items.map((it,i)=>`<div class="row"><span class="rk">${i+1}</span><span class="nm">${esc(it[0])}</span><div class="tr"><i style="width:${it[1]/max*100}%"></i></div><em>${n(it[1])}</em></div>`).join('')}</div>`;
+
+/* ---------- group story ---------- */
+function groupCards(){
+  const m = G.months, mk = Object.keys(m), mmax = Math.max(...Object.values(m));
+  const monthRows = mk.map(k=>[MON[k.slice(5)].slice(0,3) + (k===G.period_end.slice(0,7)?' *':''), m[k]]);
+  const dw = ['Monday','Tuesday','Wednesday','Thursday','Friday'].map(d=>[d, G.dows[d]]);
+  const top = P.slice(0,10).map(p=>[p.name,p.cups]);
+  const S = G.superlatives;
+  return [
+    card('esp', `<div><p class="k">${dfmt(G.period_start)} – ${dfmt(G.period_end)} 2026</p><h2>Your year at the CFTCoffee machine</h2></div>
+      <p class="big pop" style="color:var(--crema)">2026</p>
+      <p>${G.drinkers} badges, one machine, and a lot of scans. Let's pour it out.</p>`, [260,'right:-80px;top:120px','#3a1e10']),
+    card('crema', `<p class="k">Together you drank</p>
+      <div><p class="big pop">${n(G.total_cups)}</p><h2>cups of coffee</h2></div>
+      <div class="grid2"><div><b>${eur(G.euros)}</b><span>into the coffee fund</span></div><div><b>${G.active_days}</b><span>days with coffee</span></div>
+      <div><b>${G.avg_per_workday}</b><span>cups per working day</span></div><div><b>${G.drinkers}</b><span>coffee drinkers</span></div></div>`),
+    card('cherry', `<div><p class="k">Month by month</p><h2>${MON[G.busiest_month.month.slice(5)]} was peak coffee</h2></div>
+      ${rows(monthRows, mmax, false)}
+      <p>${n(G.busiest_month.cups)} cups in ${MON[G.busiest_month.month.slice(5)]}. August barely hit ${m['2026-08']} — the beach won.</p><p class="sm">* December so far.</p>`),
+    card('butter', `<div><p class="k">The daily rhythm</p><h2>13:00 is coffee o'clock</h2></div>
+      ${hist(G.hours, 6, 19, 2)}
+      <p>${n(G.peak_hour_cups)} cups between 13:00 and 14:00. The single busiest quarter-hour was <b>${G.rush_slot}</b>, with ${G.rush_slot_cups} cups — the post-lunch queue is real.</p>`),
+    card('pink', `<div><p class="k">Favourite weekday</p><h2>${G.busiest_dow.dow}s run on coffee</h2></div>
+      ${rows(dw, Math.max(...dw.map(d=>d[1])), false)}
+      <p>Wednesday is the quiet one. And ${G.weekend_cups} weekend cups, all from ${G.weekend_people.map(first).map(esc).join(' and ')}. We see you.</p>`),
+    card('milk', `<div><p class="k">Top drinkers</p><h2>The leaderboard</h2></div>
+      ${rows(top, top[0][1])}
+      <p class="sm">The top three drank ${G.top3_share}% of all the coffee.</p>`),
+    card('esp', `<div><p class="k">The rivalry of the year</p><h2 style="color:var(--crema)">It came down to two</h2></div>
+      <div class="vs"><div><b style="color:var(--crema)">${G.top2_cups[0]}</b><span>${esc(G.top2[0])}</span></div><span style="font-weight:900;font-size:22px;padding-bottom:28px">vs</span><div><b>${G.top2_cups[1]}</b><span>${esc(G.top2[1])}</span></div></div>
+      <p>${esc(first(G.top2[0]))} takes the crown by ${G.top2_cups[0]-G.top2_cups[1]} cups. Together they drank nearly a third of everything that came out of the machine.</p>`, [220,'left:-70px;bottom:-60px','#3a1e10']),
+    card('crema', `<div><p class="k">Early birds and night owls</p><h2>Who's up first?</h2></div>
+      <div class="grid2">
+        <div><b>${S.early_bird[1]}</b><span>${esc(S.early_bird[0])}'s typical first cup — earliest of the regulars</span></div>
+        <div><b>${G.earliest.time}</b><span>earliest coffee ever, ${esc(G.earliest.name)} on ${esc(G.earliest.date)}</span></div>
+        <div><b>${S.late_starter[1]}</b><span>${esc(S.late_starter[0])}'s typical first cup. No rush.</span></div>
+        <div><b>${G.latest.time}</b><span>latest coffee ever, ${esc(G.latest.name)} on ${esc(G.latest.date)}</span></div>
+      </div>
+      <p class="sm">Across everyone, the median first cup of the day landed at ${G.median_first_cup}.</p>`),
+    card('cherry', `<p class="k">Longest group streak</p>
+      <div><p class="big pop">${G.group_streak}</p><h2>working days in a row</h2></div>
+      <p>From ${dfmt(G.group_streak_start)} to ${dfmt(G.group_streak_end)} the machine never had a day off. ${esc(first(S.streaker[0]))} holds the personal record: ${S.streaker[1]} working days straight.</p>`),
+    card('butter', `<div><p class="k">The biggest day</p><h2>${G.busiest_day.dow}, ${dfmt(G.busiest_day.date)}</h2></div>
+      <p class="big pop">${G.busiest_day.cups}</p>
+      <p>cups in a single day — twice a normal day. Whatever was due that week, it needed caffeine.</p>`),
+    card('pink', `<div><p class="k">Just one more</p><h2>Back for seconds</h2></div>
+      <p class="big pop">${G.double_taps}</p>
+      <p>times someone came back for another cup within 10 minutes. ${esc(G.double_tap_king)} did it ${G.double_tap_king_n} times.</p>`),
+    card('esp', `<div><p class="k">Access denied</p><h2 style="color:var(--crema)">Nice try</h2></div>
+      <p class="big pop" style="color:var(--cherry)">${G.denied}</p>
+      <p>scans from ${G.denied_cards} unknown cards were turned away. One mystery card tried ${G.denied_top_card_n} times. Persistence: admirable. Coffee: denied.</p>`, [200,'right:-60px;top:-50px','#3a1e10']),
+    card('milk', `<div><p class="k">That's a wrap</p><h2>Now see your own</h2></div>
+      <div class="pick">${P.map(p=>`<button data-go="${slug(p.name)}"><span>${esc(p.name)}</span></button>`).join('')}</div>
+      <p class="sm">Every regular gets a personal story with their stats and coffee personality.</p>`),
+  ];
+}
+
+/* ---------- personal story ---------- */
+function personCards(p){
+  const f = esc(first(p.name));
+  const regular = p.cups >= 10;
+  const cards = [
+    card('esp', `<div><p class="k">CFTCoffee Wrapped 2026</p><h2 style="color:var(--crema)">${esc(p.name)}</h2></div>
+      <p class="mid pop" style="color:var(--crema);white-space:normal">${esc(p.persona[0])}</p>
+      <p>Your first scan was on ${esc(p.first_cup)}. Here's how the rest went.</p>`, [240,'right:-80px;top:140px','#3a1e10']),
+    card('crema', `<p class="k">${f}, this year you drank</p>
+      <div><p class="big pop">${p.cups}</p><h2>${p.cups===1?'cup':'cups'} of coffee</h2></div>
+      <div class="grid2"><div><b>#${p.rank}</b><span>of ${P.length} drinkers</span></div><div><b>${eur(p.euros)}</b><span>for the coffee fund</span></div>
+      <div><b>${p.share}%</b><span>of all CFTCoffee cups</span></div><div><b>${p.active_days}</b><span>${p.active_days===1?'day':'days'} with coffee</span></div></div>`),
+    card('butter', `<div><p class="k">Your first cup</p><h2>You usually start at</h2></div>
+      <p class="big pop">${p.typical_first}</p>
+      <div class="grid2"><div><b>${p.earliest}</b><span>your earliest coffee</span></div><div><b>${p.latest}</b><span>your latest coffee</span></div></div>`),
+    card('cherry', `<div><p class="k">Your coffee hour</p><h2>${p.peak_hour}:00 is your hour</h2></div>
+      ${hist(p.hours, 6, 19, 2)}
+      <p>${p.peak_hour_share}% of your cups came between ${p.peak_hour}:00 and ${p.peak_hour+1}:00.</p>`),
+  ];
+  if (regular) cards.push(
+    card('pink', `<div><p class="k">Your favourites</p><h2>${esc(p.fav_dow)} was your day</h2></div>
+      <div class="grid2"><div><b>${p.fav_dow_cups}</b><span>cups on ${esc(p.fav_dow)}s</span></div><div><b>${esc(p.top_month)}</b><span>your top month, ${p.top_month_cups} cups</span></div>
+      <div><b>${p.per_day}</b><span>cups per coffee day</span></div><div><b>${p.doubles}</b><span>times back for seconds within 10 min</span></div></div>
+      <p class="sm">Counted from ${p.active_days} days you had at least one coffee.</p>`),
+    card('milk', `<p class="k">Your streak</p>
+      <div><p class="big pop">${p.streak}</p><h2>working days in a row</h2></div>
+      <p>And your biggest day was ${esc(p.biggest_day.date)}, with ${p.biggest_day.cups} cups.</p>`)
+  );
+  cards.push(card('esp', `<div><p class="k">Your coffee personality</p><h2 style="color:var(--crema)">${esc(p.persona[0])}</h2></div>
+      <p style="font-size:20px">${esc(p.persona[1])}</p>
+      <div class="grid2"><div><b style="color:var(--crema)">${p.cups}</b><span>cups</span></div><div><b style="color:var(--crema)">#${p.rank}</b><span>rank</span></div><div><b style="color:var(--crema)">${p.typical_first}</b><span>first cup</span></div><div><b style="color:var(--crema)">${p.peak_hour}:00</b><span>peak hour</span></div></div>
+      <div class="pick"><button data-go="group"><span>Back to the group story</span></button></div>`, [220,'left:-80px;top:-60px','#3a1e10']));
+  return cards;
+}
+
+/* ---------- player ---------- */
+const deck = document.getElementById('deck'), bars = document.getElementById('bars'), sel = document.getElementById('who');
+const count = document.getElementById('count'), prev = document.getElementById('prev'), next = document.getElementById('next');
+sel.innerHTML = `<option value="group">Everyone — CFTCoffee</option>` + P.map(p=>`<option value="${slug(p.name)}">${esc(p.name)}</option>`).join('');
+document.getElementById('foot').textContent = `Counted from the machine's scan log, ${dfmt(G.period_start)} – ${dfmt(G.period_end)} 2026, Lisbon time. Test cards, the install days (12–13 May) and accidental re-taps within 60 seconds are left out (${G.removed} scans), so totals sit a little below the monthly bills. Two people with a replacement badge are counted once.`;
+let total = 0;
+function load(key){
+  const p = P.find(x=>slug(x.name)===key);
+  const cards = p ? personCards(p) : groupCards();
+  total = cards.length;
+  deck.innerHTML = cards.join('');
+  bars.innerHTML = cards.map(()=>'<i></i>').join('');
+  sel.value = p ? key : 'group';
+  deck.scrollTo({left:0,behavior:'auto'});
+  update();
+}
+const idx = () => Math.round(deck.scrollLeft / Math.max(deck.clientWidth,1));
+function update(){
+  const i = Math.min(idx(), total-1);
+  [...bars.children].forEach((b,j)=>b.classList.toggle('on', j<=i));
+  count.textContent = `${i+1} / ${total}`;
+  prev.disabled = i===0; next.disabled = i===total-1;
+}
+const go = d => { const i = Math.max(0, Math.min(total-1, idx()+d)); deck.children[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'}); };
+deck.addEventListener('scroll', ()=>requestAnimationFrame(update), {passive:true});
+prev.addEventListener('click', ()=>go(-1)); next.addEventListener('click', ()=>go(1));
+document.addEventListener('keydown', e=>{ if(e.target===sel) return; if(e.key==='ArrowRight'){go(1);e.preventDefault()} if(e.key==='ArrowLeft'){go(-1);e.preventDefault()} });
+deck.addEventListener('click', e=>{ const b = e.target.closest('[data-go]'); if(b){ location.hash = b.dataset.go === 'group' ? 'group' : b.dataset.go; } });
+sel.addEventListener('change', ()=>{ location.hash = sel.value; });
+const route = () => load((location.hash||'#group').slice(1));
+window.addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>
